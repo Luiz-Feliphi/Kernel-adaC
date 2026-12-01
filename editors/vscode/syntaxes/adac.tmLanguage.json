@@ -115,7 +115,7 @@
         },
         {
           "name": "constant.character.escape.adac",
-          "match": "\\\\(?:[nrt0abfv\\\\\\'\""]|x[0-9a-fA-F]{1,2})"
+          "match": "\\\\(?:[nrt0abfv\\\\'\"]|x[0-9a-fA-F]{1,2})"
         },
         {
           "name": "constant.other.placeholder.adac",
@@ -129,7 +129,7 @@
     },
     "chars": {
       "name": "string.quoted.single.adac",
-      "match": "'(?:[^'\\\\\\n]|\\\\(?:[nrt0abfv\\\\\\'\""]|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}))'"
+      "match": "'(?:[^'\\\\\\n]|\\\\(?:[nrt0abfv\\\\'\"]|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}))'"
     },
     "directives": {
       "match": "(#)(NOT_GARBAGE|NOT_GARGBAGE|STRICT|strict|definePackage|definePackege)\\b",

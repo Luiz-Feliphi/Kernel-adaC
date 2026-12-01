@@ -57,49 +57,67 @@
 
   "PC run command": {
     "prefix": "pcrun",
-    "body": ["import std::pc;", "", "void main() {", "\tPc pc = new Pc();", "\tString ${1:result} = pc.run(\"${2:dir}\");", "\tprintln(${1:result});", "}"],
+    "body": ["import std::pc;", "", "void main() {", "\tString ${1:output} = Pc.exec(\"${2:cmd /c dir}\");", "\tprintln(${1:output});", "}"],
     "description": "Run a system command and capture output"
   },
   "PC file operations": {
     "prefix": "pcfile",
-    "body": ["Pc pc = new Pc();", "pc.mkdir(\"${1:folder}\");", "pc.cp(\"${2:src}\", \"${3:dst}\");", "pc.ls(\"${4:.\");"],
+    "body": ["Pc.mkdir(\"${1:folder}\");", "Pc.cp(\"${2:src}\", \"${3:dst}\");", "List<String> files = Pc.ls(\"${4:.}\");"],
     "description": "File operations (mkdir, cp, ls)"
   },
   "PC system info": {
     "prefix": "pcsys",
-    "body": ["Pc pc = new Pc();", "println(\"Host: \" + pc.hostname());", "println(\"CPU cores: \" + toString(pc.cpuCores()));", "println(\"RAM: \" + toString(pc.ramTotalMB()) + \" MB\");"],
+    "body": ["println(\"Host: \" + Pc.hostname());", "println(\"CPU cores: \" + toString(Pc.cpuCores()));", "println(\"RAM: \" + toString(Pc.ramTotalMB()) + \" MB\");"],
     "description": "Get system info (hostname, CPU, RAM)"
   },
 
   "Database key-value": {
     "prefix": "dbkv",
-    "body": ["import std::db;", "", "void main() {", "\tDb db = new Db(\"${1:data.db}\");", "\tdb.set(\"${2:key}\", \"${3:value}\");", "\tString val = db.get(\"${2:key}\");", "\tprintln(val);", "\tdb.close();", "}"],
+    "body": ["import std::db;", "", "void main() {", "\tDatabase db = Db.open(\"${1:data.db}\");", "\tdb.set(\"${2:key}\", \"${3:value}\");", "\tString val = db.get(\"${2:key}\");", "\tprintln(val);", "\tdb.close();", "}"],
     "description": "Key-value database with file persistence"
   },
   "Database SQL table": {
     "prefix": "dbsql",
-    "body": ["import std::db;", "", "void main() {", "\tDatabase db = new Database(\"${1:app.db}\");", "\tdb.exec(\"CREATE TABLE ${2:users} (id, name, email)\");", "\tdb.exec(\"INSERT INTO ${2:users} VALUES (1, 'Alice', 'alice@mail.com')\");", "\tString result = db.query(\"SELECT * FROM ${2:users}\");", "\tprintln(result);", "\tdb.close();", "}"],
+    "body": ["import std::db;", "", "void main() {", "\tDatabase db = Db.open(\"${1:app.db}\");", "\tdb.exec(\"CREATE TABLE ${2:users} (id, name, email)\");", "\tdb.exec(\"INSERT INTO ${2:users} VALUES ('1', 'Alice', 'alice@mail.com')\");", "\tList<Map<String, String>> rows = db.query(\"SELECT * FROM ${2:users}\");", "\tprintln(\"Rows: \", rows.size());", "\tdb.close();", "}"],
     "description": "SQL-style relational database"
   },
   "SQLite": {
     "prefix": "sqlite",
-    "body": ["import std::db;", "", "void main() {", "\tSqlite sq = new Sqlite(\"${1:file.sqlite}\");", "\tsq.exec(\"CREATE TABLE IF NOT EXISTS ${2:items} (id INTEGER PRIMARY KEY, name TEXT)\");", "\tsq.exec(\"INSERT INTO ${2:items} (name) VALUES ('test')\");", "\tsq.close();", "}"],
+    "body": ["import std::db;", "", "void main() {", "\tSqlite sq = Sqlite.open(\"${1:file.sqlite}\");", "\tif (sq != null) {", "\t\tsq.exec(\"CREATE TABLE IF NOT EXISTS ${2:items} (id INTEGER PRIMARY KEY, name TEXT)\");", "\t\tsq.exec(\"INSERT INTO ${2:items} (name) VALUES ('test')\");", "\t\tsq.close();", "\t}", "}"],
     "description": "SQLite database via sqlite3.dll FFI"
   },
 
   "Web server": {
     "prefix": "webserver",
-    "body": ["import std::web;", "", "void main() {", "\tWebApp app = new WebApp();", "", "\tapp.get(\"/\", \"handleHome\");", "\tapp.get(\"/api/hello\", \"handleHello\");", "", "\tprintln(\"Server on http://localhost:${1:8080}\");", "\tapp.listen(${1:8080});", "}", "", "String handleHome(HttpRequest req) {", "\treturn \"<h1>Hello adaC!</h1>\";", "}", "", "String handleHello(HttpRequest req) {", "\tJson j = new Json();", "\tj.set(\"message\", \"Hello from adaC\");", "\treturn j.encode();", "}"],
-    "description": "HTTP web server with routing"
+    "body": [
+      "import std::web;",
+      "",
+      "void main() {",
+      "\tWebApp app = Web.listen(${1:8080});",
+      "\tprintln(\"Server on http://localhost:${1:8080}\");",
+      "",
+      "\twhile (app.next()) {",
+      "\t\tHttpRequest req = app.req();",
+      "\t\tif (req.is(\"GET\", \"/\")) {",
+      "\t\t\tapp.html(\"<h1>Hello adaC!</h1>\");",
+      "\t\t} else if (req.is(\"GET\", \"/api/hello\")) {",
+      "\t\t\tapp.json(Json.obj(\"message\", \"Hello from adaC\"));",
+      "\t\t} else {",
+      "\t\t\tapp.status(404).json(Json.obj(\"error\", \"not found\"));",
+      "\t\t}",
+      "\t}",
+      "}"
+    ],
+    "description": "HTTP web server with request loop"
   },
   "Web JSON": {
     "prefix": "webjson",
-    "body": ["Json j = new Json();", "j.set(\"${1:key}\", \"${2:value}\");", "String encoded = j.encode();", "println(encoded);"],
+    "body": ["String encoded = Json.obj(\"${1:key}\", \"${2:value}\");", "println(encoded);"],
     "description": "Create and encode JSON"
   },
   "Web HTTP client": {
     "prefix": "webclient",
-    "body": ["Web web = new Web();", "String response = web.httpGet(\"${1:http://example.com}\");", "println(response);"],
+    "body": ["String response = Web.get(\"${1:127.0.0.1}\", ${2:8080}, \"${3:/}\");", "println(response);"],
     "description": "HTTP GET request"
   },
 
@@ -109,20 +127,21 @@
       "import std::ui;",
       "",
       "void main() {",
-      "\tUiApp app = Ui.app(\"${1:My App}\", ${2:800}, ${3:600});",
+      "\tUiApp app = Ui.window(\"${1:My App}\", ${2:800}, ${3:600});",
+      "\tapp.css(",
+      "\t\t\"window { background-color: #09090b; padding: 24px; gap: 16px; }\" +",
+      "\t\t\".btn-primary { background-color: #0078D4; color: #ffffff; padding: 10px 24px; border-radius: 6px; font-weight: bold; }\"",
+      "\t);",
       "",
-      "\tUiElement label = app.label(\"${4:Hello adaC!}\");",
-      "\tlabel.css(\"font-size: 24px; color: #333; text-align: center;\");",
+      "\tapp.title(\"${4:Hello adaC!}\");",
+      "\tUiElement btn = app.button(\"Click me\").cls(\"btn-primary\");",
+      "\tUiElement status = app.label(\"Ready.\");",
       "",
-      "\tUiElement btn = app.button(\"Click me\");",
-      "\tbtn.css(\"background: #0078D4; color: white; padding: 10px 24px; border-radius: 6px;\");",
-      "\tbtn.onClick(\"onBtnClick\");",
-      "",
-      "\tapp.show();",
-      "}",
-      "",
-      "void onBtnClick() {",
-      "\tprintln(\"Button clicked!\");",
+      "\twhile (app.loop()) {",
+      "\t\tif (btn.clicked()) {",
+      "\t\t\tstatus.setText(\"Button clicked!\");",
+      "\t\t}",
+      "\t}",
       "}"
     ],
     "description": "Native UI window with CSS-style layout"
@@ -133,20 +152,17 @@
       "import std::ui;",
       "",
       "void main() {",
-      "\tUiApp app = Ui.app(\"${1:My App}\", ${2:800}, ${3:600});",
+      "\tUiApp app = Ui.window(\"${1:My App}\", ${2:800}, ${3:600});",
       "",
-      "\tUiElement label = app.label(\"${4:Hello adaC!}\");",
-      "\tlabel.fontSize(24).fontColor(\"#333\").textAlign(\"center\");",
+      "\tapp.label(\"${4:Hello adaC!}\").fontSize(24).color(\"#f4f4f5\").align(\"center\");",
+      "\tUiElement btn = app.button(\"Click me\").bg(\"#0078D4\").color(\"#ffffff\").paddingXY(24, 10).radius(6).bold();",
+      "\tUiElement status = app.label(\"Ready.\");",
       "",
-      "\tUiElement btn = app.button(\"Click me\");",
-      "\tbtn.bg(\"#0078D4\").fontColor(\"white\").padding(10).radius(6);",
-      "\tbtn.onClick(\"onBtnClick\");",
-      "",
-      "\tapp.show();",
-      "}",
-      "",
-      "void onBtnClick() {",
-      "\tprintln(\"Button clicked!\");",
+      "\twhile (app.loop()) {",
+      "\t\tif (btn.clicked()) {",
+      "\t\t\tstatus.setText(\"Button clicked!\");",
+      "\t\t}",
+      "\t}",
       "}"
     ],
     "description": "Native UI window with fluent inline styling"
@@ -154,7 +170,7 @@
 
   "UTF-8 encode": {
     "prefix": "utf8",
-    "body": ["import std::unicode;", "", "Utf8 u = new Utf8();", "int codeLen = u.len(\"${1:Hello}\");", "String ch = u.at(\"${1:Hello}\", ${2:0});", "println(ch);"],
+    "body": ["import std::unicode;", "", "int codeLen = Utf8.len(\"${1:Hello}\");", "String ch = Utf8.at(\"${1:Hello}\", ${2:0});", "println(codeLen, \" \", ch);"],
     "description": "UTF-8 string operations"
   },
   "Unicode escape": {

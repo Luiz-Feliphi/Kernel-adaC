@@ -5,39 +5,91 @@
   "version": "0.2.0",
   "publisher": "adac",
   "license": "SEE LICENSE IN LICENSE.txt",
-  "engines": { "vscode": "^1.75.0" },
-  "categories": ["Programming Languages", "Linters", "Snippets"],
-  "keywords": ["adac", "adaC", "compiler", "language", "native", "ui", "web", "database"],
-  "activationEvents": ["onLanguage:adac"],
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets"
+  ],
+  "keywords": [
+    "adac",
+    "adaC",
+    "compiler",
+    "language",
+    "native",
+    "ui",
+    "web",
+    "database"
+  ],
+  "activationEvents": [
+    "onLanguage:adaC"
+  ],
   "main": "./extension.js",
   "contributes": {
     "languages": [
       {
         "id": "adac",
-        "aliases": ["adaC", "adac"],
-        "extensions": [".adac"],
+        "aliases": [
+          "adaC",
+          "adac"
+        ],
+        "extensions": [
+          ".adac"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
-      { "language": "adac", "scopeName": "source.adac", "path": "./syntaxes/adac.tmLanguage.json" }
+      {
+        "language": "adac",
+        "scopeName": "source.adac",
+        "path": "./syntaxes/adac.tmLanguage.json"
+      }
     ],
     "snippets": [
-      { "language": "adac", "path": "./snippets/adac.json" }
+      {
+        "language": "adac",
+        "path": "./snippets/adac.json"
+      }
     ],
     "commands": [
-      { "command": "adac.check", "title": "adaC: Check Current File" },
-      { "command": "adac.build", "title": "adaC: Build Current File (.exe)" },
-      { "command": "adac.run", "title": "adaC: Build and Run Current File", "icon": "$(play)" }
+      {
+        "command": "adac.check",
+        "title": "adaC: Check Current File"
+      },
+      {
+        "command": "adac.build",
+        "title": "adaC: Build Current File (.exe)"
+      },
+      {
+        "command": "adac.run",
+        "title": "adaC: Build and Run Current File",
+        "icon": "$(play)"
+      }
     ],
     "menus": {
       "editor/title/run": [
-        { "command": "adac.run", "when": "resourceLangId == adac", "group": "navigation" }
+        {
+          "command": "adac.run",
+          "when": "resourceLangId == adac",
+          "group": "navigation"
+        }
       ],
       "commandPalette": [
-        { "command": "adac.check", "when": "resourceLangId == adac" },
-        { "command": "adac.build", "when": "resourceLangId == adac" },
-        { "command": "adac.run", "when": "resourceLangId == adac" }
+        {
+          "command": "adac.check",
+          "when": "resourceLangId == adac"
+        },
+        {
+          "command": "adac.build",
+          "when": "resourceLangId == adac"
+        },
+        {
+          "command": "adac.run",
+          "when": "resourceLangId == adac"
+        }
       ]
     },
     "configuration": {
